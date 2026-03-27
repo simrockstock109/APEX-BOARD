@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Apex Board — Simmons Rockwell Ford</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Refined Dark Slate Palette */
+      --bg: #0b0f17;
+      --bg2: #131a26;
+      --bg3: #1a2332;
+      --bg4: #222d40;
+      --border: #2a364a;
+      --border2: #3a4b66;
+      
+      /* Typography */
+      --text: #f8fafc;
+      --text2: #94a3b8;
+      --text3: #64748b;
+      
+      /* Energetic Accents */
+      --fire: #ff5e2e;
+      --fire2: #ff7b36;
+      --fire-bg: rgba(255, 94, 46, 0.1);
+      --fire-glow: rgba(255, 94, 46, 0.2);
+      
+      --ice: #38bdf8;
+      --ice-bg: rgba(56, 189, 248, 0.08);
+      
+      --neon: #22d3ee;
+      --neon-bg: rgba(34, 211, 238, 0.08);
+      
+      --green: #10b981;
+      --green2: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.1);
+      
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.1);
+      
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: ''; position: fixed; top: -300px; right: -300px; width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(255, 94, 46, 0.03), transparent 70%);
+      pointer-events: none;
+    }
+    body::after {
+      content: ''; position: fixed; bottom: -300px; left: -300px; width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.03), transparent 70%);
+      pointer-events: none;
+    }
+
+    .app { max-width: 1440px; margin: 0 auto; padding: 32px 24px; position: relative; z-index: 1; }
+
+    /* HEADER */
+    .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+    .hdr-left h1 { font-family: 'Bebas Neue', sans-serif; font-size: 52px; letter-spacing: 2px; line-height: 1; background: linear-gradient(135deg, var(--fire), var(--amber)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hdr-left .sub { font-size: 13px; color: var(--text3); letter-spacing: 2.5px; text-transform: uppercase; margin-top: 6px; font-weight: 600; }
+    .hdr-left .period { font-size: 14px; color: var(--text2); margin-top: 4px; font-weight: 400; }
+    .hdr-right { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    /* BUTTONS */
+    .btn { padding: 10px 20px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .btn:hover { background: var(--bg4); border-color: var(--border2); }
+    .btn-fire { background: linear-gradient(135deg, var(--fire), #d84519); color: #fff; border: none; }
+    .btn-fire:hover { filter: brightness(1.1); box-shadow: 0 4px 15px var(--fire-glow); }
+    .btn-sm { padding: 6px 12px; font-size: 11px; border-radius: 5px; }
+    .btn-danger { border-color: var(--red); color: var(--red); }
+    .btn-danger:hover { background: var(--red-bg); }
+    .btn-green { background: linear-gradient(135deg, var(--green), #059669); color: #fff; border: none; }
+    .btn-green:hover { filter: brightness(1.1); }
+
+    /* TOGGLE SWITCH */
+    .toggle { position: relative; width: 40px; height: 22px; cursor: pointer; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle .slider { position: absolute; inset: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 11px; transition: all 0.25s; }
+    .toggle .slider::before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: var(--text3); border-radius: 50%; transition: all 0.25s; }
+    .toggle input:checked + .slider { background: var(--green); border-color: var(--green); }
+    .toggle input:checked + .slider::before { transform: translateX(18px); background: #fff; }
+
+    /* MVP PANEL */
+    .mvp { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px 32px; display: flex; align-items: center; gap: 32px; margin-bottom: 32px; position: relative; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .mvp::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--fire), var(--amber), var(--fire2)); }
+    .mvp-crown { font-size: 48px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+    .mvp-info h2 { font-family: 'Bebas Neue', sans-serif; font-size: 40px; letter-spacing: 1.5px; color: var(--fire); }
+    .mvp-info .mvp-sub { font-size: 14px; color: var(--text2); margin-top: 4px; font-weight: 500; }
+    .mvp-stats { display: flex; gap: 32px; margin-left: auto; flex-wrap: wrap; }
+    .mvp-stat { text-align: center; }
+    .mvp-stat .ms-val { font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; color: var(--fire2); }
+    .mvp-stat .ms-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3); margin-top: 6px; font-weight: 600; }
+
+    /* TEAM TOTALS */
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; margin-bottom: 32px; }
+    .cmp-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px 14px; text-align: center; transition: all 0.2s; }
+    .cmp-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .cmp-card .cmp-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; }
+    .cmp-card .cmp-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-top: 8px; font-weight: 600; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 4px; width: fit-content; }
+    .tab { padding: 10px 24px; border-radius: 6px; border: none; background: transparent; color: var(--text3); font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; }
+    .tab:hover { color: var(--text2); }
+    .tab.active { background: var(--bg4); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+    /* SCOREBOARD TABLE */
+    .tbl-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1050px; }
+    thead th { padding: 16px 14px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text3); font-weight: 700; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15); white-space: nowrap; cursor: pointer; user-select: none; transition: color 0.2s; }
+    thead th:hover { color: var(--text); }
+    thead th.sorted { color: var(--fire); }
+    thead th .sa { margin-left: 4px; opacity: 0.3; font-size: 9px; }
+    thead th.sorted .sa { opacity: 1; }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--bg3); }
+    tbody td { padding: 16px 14px; font-size: 14px; white-space: nowrap; font-weight: 500; }
+
+    .rank-num { font-family: 'Bebas Neue', sans-serif; font-size: 24px; width: 40px; color: var(--text3); }
+    .rank-num.r1 { color: var(--fire); } .rank-num.r2 { color: var(--amber); } .rank-num.r3 { color: var(--ice); }
+    .name-cell { display: flex; align-items: center; gap: 12px; min-width: 160px; }
+    .av { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; letter-spacing: 0.5px; }
+    .name-txt { font-weight: 600; color: var(--text); }
+
+    .metric { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+    .m-hot { background: var(--green-bg); color: var(--green2); }
+    .m-warm { background: var(--amber-bg); color: var(--amber); }
+    .m-cold { background: var(--red-bg); color: var(--red); }
+    .m-fire { background: var(--fire-bg); color: var(--fire); }
+
+    .hustle-bar { display: flex; align-items: center; gap: 10px; }
+    .hb-track { width: 90px; height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+    .hb-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .hb-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; min-width: 36px; text-align: right; }
+
+    .edit-icon { opacity: 0; transition: opacity 0.2s; cursor: pointer; color: var(--text3); font-size: 16px; padding: 4px; }
+    tbody tr:hover .edit-icon { opacity: 1; }
+    .edit-icon:hover { color: var(--text); }
+
+    /* HEAT MAP CARDS */
+    .grind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .grind-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; position: relative; overflow: hidden; transition: all 0.25s; }
+    .grind-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+    .grind-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .grind-card.top-tier::before { background: linear-gradient(90deg, var(--green), var(--neon)); }
+    .grind-card.mid-tier::before { background: linear-gradient(90deg, var(--amber), var(--fire2)); }
+    .grind-card.low-tier::before { background: linear-gradient(90deg, var(--red), var(--amber)); }
+    .gc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .gc-name { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; }
+    .gc-score { display: flex; align-items: baseline; gap: 6px; }
+    .gc-score .gs-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; }
+    .gc-score .gs-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text3); font-weight: 600; }
+    .gc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .gc-met { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+    .gc-met .gm-val { font-family: 'Bebas Neue', sans-serif; font-size: 26px; line-height: 1; }
+    .gc-met .gm-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-top: 6px; font-weight: 600; }
+    .sw-section { border-top: 1px solid var(--border); padding-top: 16px; }
+    .sw-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3); margin-bottom: 12px; font-weight: 700; }
+    .sw-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .sw-label { font-size: 12px; width: 85px; color: var(--text2); font-weight: 500; }
+    .sw-bar-wrap { flex: 1; display: flex; align-items: center; gap: 10px; }
+    .sw-bar-track { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; position: relative; }
+    .sw-bar-avg { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text2); z-index: 2; }
+    .sw-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); position: relative; z-index: 1; }
+    .sw-bar-fill.hot { background: linear-gradient(90deg, var(--green), var(--neon)); }
+    .sw-bar-fill.warm { background: linear-gradient(90deg, var(--amber), var(--fire2)); }
+    .sw-bar-fill.cold { background: linear-gradient(90deg, var(--red), var(--amber)); }
+    .sw-val { font-size: 13px; font-weight: 600; min-width: 32px; text-align: right; color: var(--text); }
+    .sw-tag { font-size: 10px; padding: 4px 8px; border-radius: 4px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .sw-tag.crush { background: var(--green-bg); color: var(--green2); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .sw-tag.grind { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .sw-tag.push { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.2); }
+
+    /* ROSTER PANEL */
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .roster-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; transition: all 0.2s; }
+    .roster-card:hover { border-color: var(--border2); background: var(--bg3); }
+    .roster-card.disabled { opacity: 0.4; filter: grayscale(50%); }
+    .roster-card .rc-av { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .roster-card .rc-info { flex: 1; min-width: 0; }
+    .roster-card .rc-name { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .roster-card .rc-stats { font-size: 12px; color: var(--text3); margin-top: 4px; font-weight: 500; }
+    .roster-card .rc-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 36px; width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.8); }
+    .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1.5px; margin-bottom: 24px; color: var(--text); }
+    .fg { margin-bottom: 16px; }
+    .fg label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 8px; font-weight: 600; }
+    .fg input { width: 100%; padding: 10px 14px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px; transition: border-color 0.2s; }
+    .fg input:focus { outline: none; border-color: var(--fire); box-shadow: 0 0 0 3px var(--fire-bg); }
+    .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .frow3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .modal-ft { display: flex; justify-content: flex-end; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+
+    .toast { position: fixed; bottom: 32px; right: 32px; background: var(--bg3); border: 1px solid var(--green); color: var(--green2); padding: 14px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; z-index: 200; opacity: 0; transform: translateY(20px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .roster-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .roster-toolbar h2 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1.5px; }
+    .roster-toolbar .rt-right { display: flex; gap: 12px; align-items: center; }
+    .active-count { font-size: 13px; color: var(--text2); background: rgba(0,0,0,0.2); padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); font-weight: 600; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .ani { animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; opacity: 0; }
+    .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.1s; } .d3 { animation-delay: 0.15s; }
+
+    @media(max-width: 1100px) { .grind-grid { grid-template-columns: 1fr 1fr; } .compare-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media(max-width: 768px) {
+      .app { padding: 20px 16px; } .hdr { flex-direction: column; gap: 16px; align-items: flex-start; } .hdr-left h1 { font-size: 36px; }
+      .mvp { flex-direction: column; text-align: center; gap: 20px; } .mvp-stats { margin-left: 0; justify-content: center; }
+      .grind-grid, .roster-grid { grid-template-columns: 1fr; } .compare-grid { grid-template-columns: repeat(2, 1fr); } .frow, .frow3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr ani">
+    <div class="hdr-left">
+      <h1><span style="color:var(--text)">THE</span> APEX BOARD</h1>
+      <div class="sub" id="dealerName">Simmons Rockwell Ford</div>
+      <div class="period" id="reportPeriod">March 2026</div>
+    </div>
+    <div class="hdr-right">
+      <label class="btn btn-fire" style="cursor:pointer" title="Manually upload a CSV if Sheets is down">
+        &#128196; Import CRM
+        <input type="file" accept=".csv,.tsv,.txt" onchange="importCRM(event)" style="display:none">
+      </label>
+      <button class="btn" onclick="exportData()">&#11015; Export</button>
+    </div>
+  </div>
+
+  <div id="mvpSection"></div>
+  <div id="teamTotals"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-v="scoreboard" onclick="switchTab(this)">Leaderboard</button>
+    <button class="tab" data-v="grind" onclick="switchTab(this)">The Heat Map</button>
+    <button class="tab" data-v="roster" onclick="switchTab(this)">Roster</button>
+  </div>
+
+  <div id="view-scoreboard"></div>
+  <div id="view-grind" style="display:none"></div>
+  <div id="view-roster" style="display:none"></div>
+</div>
+
+<div class="modal-overlay" id="modal"><div class="modal" id="modalInner"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ==========================================
+// GOOGLE SHEETS LIVE SYNC SETTING
+// ==========================================
+// 1. In Google Sheets: File > Share > Publish to web.
+// 2. Change "Web page" to "Comma-separated values (.csv)".
+// 3. Click Publish, copy the link, and paste it exactly between the quotes below:
+const GOOGLE_SHEETS_CSV_URL = ""; 
+// ==========================================
+
+// --- CONFIG & STATE ---
+const COLORS = ['#ff5e2e', '#38bdf8', '#34d399', '#a78bfa', '#f59e0b', '#ef4444', '#22d3ee', '#ec4899', '#84cc16', '#fb923c'];
+const MANAGEMENT = ['Brendon Stockner', 'Michael Strobel']; 
+
+const INITIAL_DATA = [
+  { id: 'p1', name: "Ian Benjamin", visible: true, leads: 37, active: 13, inactive: 17, newSold: 1, usedSold: 7, totalSold: 8, calls: 33, emails: 15, texts: 149, apptCreated: 10, apptShown: 6, apptSold: 4, roi: 22866.95, closeRate: 21.62 },
+  { id: 'p2', name: "Georden Decker", visible: true, leads: 52, active: 23, inactive: 19, newSold: 0, usedSold: 11, totalSold: 11, calls: 65, emails: 21, texts: 301, apptCreated: 22, apptShown: 9, apptSold: 4, roi: 22814.77, closeRate: 21.15 },
+  { id: 'p3', name: "Skyler Fish", visible: true, leads: 54, active: 34, inactive: 14, newSold: 2, usedSold: 8, totalSold: 10, calls: 77, emails: 18, texts: 166, apptCreated: 10, apptShown: 0, apptSold: 0, roi: 19023.97, closeRate: 18.52 },
+  { id: 'p4', name: "Bryan Loeffler", visible: true, leads: 4, active: 3, inactive: 1, newSold: 0, usedSold: 0, totalSold: 0, calls: 6, emails: 0, texts: 2, apptCreated: 0, apptShown: 0, apptSold: 0, roi: 0, closeRate: 0 },
+  { id: 'p5', name: "Jake McAvoy", visible: true, leads: 4, active: 3, inactive: 1, newSold: 0, usedSold: 0, totalSold: 0, calls: 40, emails: 28, texts: 138, apptCreated: 2, apptShown: 1, apptSold: 1, roi: 0, closeRate: 0 },
+  { id: 'p6', name: "Eva Planavsky", visible: true, leads: 46, active: 24, inactive: 12, newSold: 2, usedSold: 10, totalSold: 12, calls: 69, emails: 28, texts: 177, apptCreated: 6, apptShown: 5, apptSold: 1, roi: 24856.29, closeRate: 26.09 },
+  { id: 'p7', name: "Tristan Roche", visible: true, leads: 72, active: 39, inactive: 23, newSold: 2, usedSold: 11, totalSold: 13, calls: 182, emails: 123, texts: 298, apptCreated: 20, apptShown: 12, apptSold: 3, roi: 48203.80, closeRate: 18.06 },
+  { id: 'p8', name: "Brendon Stockner", visible: false, leads: 0, active: 0, inactive: 0, newSold: 0, usedSold: 0, totalSold: 0, calls: 10, emails: 5, texts: 29, apptCreated: 1, apptShown: 1, apptSold: 1, roi: 0, closeRate: 0 },
+  { id: 'p9', name: "Michael Strobel", visible: false, leads: 0, active: 0, inactive: 0, newSold: 0, usedSold: 0, totalSold: 0, calls: 148, emails: 144, texts: 1, apptCreated: 0, apptShown: 0, apptSold: 0, roi: 0, closeRate: 0 }
+];
+
+let people = [];
+let sort = { key: 'hustle', dir: 'desc' };
+
+function loadData() {
+  const s = localStorage.getItem('apexBoardData');
+  if (s) { try { return JSON.parse(s); } catch(e) {} }
+  return JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+function save() { localStorage.setItem('apexBoardData', JSON.stringify(people)); }
+function vis() { return people.filter(p => p.visible); }
+
+// --- SCORING SYSTEM ---
+function apexScore(p) {
+  const callPts = p.calls * 5;
+  const textPts = p.texts * 2;
+  const emailPts = p.emails * 2;
+  const apptSetPts = p.apptCreated * 15;
+  const apptShowPts = p.apptShown * 40; 
+  const soldPts = p.totalSold * 100;
+
+  let baseScore = callPts + textPts + emailPts + apptSetPts + apptShowPts + soldPts;
+
+  // Debuff: Keyboard Warrior (Hiding behind screens)
+  const digitalOutreach = p.texts + p.emails;
+  if (p.calls > 0 && digitalOutreach > (p.calls * 3)) {
+    baseScore -= (digitalOutreach - (p.calls * 3)) * 1.5;
+  }
+
+  // Debuff: Dinosaur Mode (Refusing to text)
+  if (p.calls > 10 && p.texts < (p.calls * 0.25)) {
+    baseScore -= 15; 
+  }
+
+  // Buff: Apex Closer (50%+ Showroom Close)
+  if (p.apptShown > 0 && (p.totalSold / p.apptShown) >= 0.5) {
+    baseScore *= 1.10; 
+  }
+
+  return Math.max(0, Math.round(baseScore));
+}
+
+function getAvg(key) {
+  const v = vis().filter(p => p.leads > 0 || p.calls > 5 || p.totalSold > 0);
+  if (!v.length) return 0;
+  return v.reduce((sum, p) => sum + p[key], 0) / v.length;
+}
+
+function metricBadge(val, avg) {
+  const cls = val >= avg * 1.3 ? 'm-hot' : val >= avg * 0.7 ? 'm-warm' : 'm-cold';
+  return `<span class="metric ${cls}">${val}</span>`;
+}
+
+function hbColor(pct) { return pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--red)'; }
+function fmt$(n) { return '$' + Math.round(n).toLocaleString(); }
+function initials(n) { return n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2); }
+
+// --- RENDERERS ---
+
+function renderMVP() {
+  const scored = vis().map(p => ({ ...p, hs: apexScore(p) })).sort((a, b) => b.hs - a.hs);
+  const m = scored[0];
+  
+  if (!m) { document.getElementById('mvpSection').innerHTML = ''; return; }
+  
+  document.getElementById('mvpSection').innerHTML = `
+    <div class="mvp ani d1">
+      <div class="mvp-crown">&#128293;</div>
+      <div class="mvp-info">
+        <h2>${m.name.toUpperCase()}</h2>
+        <div class="mvp-sub">Heavy Hitter &bull; Apex Score: ${m.hs}</div>
+      </div>
+      <div class="mvp-stats">
+        <div class="mvp-stat"><div class="ms-val">${m.totalSold}</div><div class="ms-lbl">Sales</div></div>
+        <div class="mvp-stat"><div class="ms-val">${m.calls}</div><div class="ms-lbl">Calls</div></div>
+        <div class="mvp-stat"><div class="ms-val">${m.emails}</div><div class="ms-lbl">Emails</div></div>
+        <div class="mvp-stat"><div class="ms-val">${m.apptCreated}</div><div class="ms-lbl">Appts</div></div>
+        <div class="mvp-stat"><div class="ms-val">${fmt$(m.roi)}</div><div class="ms-lbl">Gross</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTeamTotals() {
+  const v = vis();
+  const t = { leads: 0, calls: 0, emails: 0, texts: 0, apptCreated: 0, apptShown: 0, totalSold: 0, roi: 0, newSold: 0, usedSold: 0 };
+  v.forEach(p => { for (const k in t) t[k] += p[k] || 0; });
+  
+  const cards = [
+    { v: t.totalSold, l: 'Total Sold', c: 'var(--fire)' },
+    { v: t.newSold, l: 'New', c: 'var(--ice)' },
+    { v: t.usedSold, l: 'Used', c: 'var(--purple)' },
+    { v: t.calls, l: 'Phone Calls', c: 'var(--green)' },
+    { v: t.emails, l: 'Emails Sent', c: 'var(--neon)' },
+    { v: t.texts, l: 'Texts', c: 'var(--text3)' },
+    { v: t.apptCreated, l: 'Appts Set', c: 'var(--amber)' },
+    { v: t.apptShown, l: 'Appts Shown', c: 'var(--fire2)' },
+    { v: fmt$(t.roi), l: 'Total Gross', c: 'var(--green2)', raw: 1 }
+  ];
+
+  document.getElementById('teamTotals').innerHTML = `
+    <div class="compare-grid ani d2">
+      ${cards.map(c => `<div class="cmp-card"><div class="cmp-val" style="color:${c.c}">${c.v}</div><div class="cmp-lbl">${c.l}</div></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderScoreboard() {
+  const v = vis();
+  if (v.length === 0) {
+    document.getElementById('view-scoreboard').innerHTML = `
+      <div style="text-align:center;padding:60px;color:var(--text3)">
+        <div style="font-size:40px;margin-bottom:10px;opacity:.3">&#128064;</div>
+        <p style="font-size:15px;font-weight:500;">No reps visible. Go to Roster to toggle people on.</p>
+      </div>`;
+    return;
+  }
+
+  const avgCalls = getAvg('calls'), avgEmails = getAvg('emails');
+  const avgAppt = getAvg('apptCreated'), avgShown = getAvg('apptShown'), avgSold = getAvg('totalSold');
+  const maxApex = Math.max(...v.map(p => apexScore(p)), 1);
+  
+  let rows = v.map(p => ({ ...p, hs: apexScore(p) }));
+  
+  rows.sort((a, b) => {
+    let va, vb;
+    switch(sort.key) {
+      case 'name': return sort.dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+      case 'calls': va = a.calls; vb = b.calls; break; case 'emails': va = a.emails; vb = b.emails; break;
+      case 'texts': va = a.texts; vb = b.texts; break; case 'appt': va = a.apptCreated; vb = b.apptCreated; break;
+      case 'shown': va = a.apptShown; vb = b.apptShown; break; case 'sold': va = a.totalSold; vb = b.totalSold; break;
+      case 'new': va = a.newSold; vb = b.newSold; break; case 'used': va = a.usedSold; vb = b.usedSold; break;
+      case 'leads': va = a.leads; vb = b.leads; break; case 'roi': va = a.roi; vb = b.roi; break;
+      case 'close': va = a.closeRate; vb = b.closeRate; break; default: va = a.hs; vb = b.hs;
+    }
+    return sort.dir === 'asc' ? va - vb : vb - va;
+  });
+
+  const th = (lbl, key) => {
+    const isSorted = sort.key === key; const arrow = isSorted ? (sort.dir === 'asc' ? '&#9650;' : '&#9660;') : '&#9660;';
+    return `<th class="${isSorted ? 'sorted' : ''}" data-sort="${key}">${lbl} <span class="sa">${arrow}</span></th>`;
+  };
+
+  let tableHtml = `
+    <div class="tbl-wrap ani d3" style="margin-bottom: 16px;">
+      <table>
+        <thead>
+          <tr>
+            ${th('#', 'rank')} ${th('Name & Status', 'name')} ${th('Apex Score', 'hustle')} 
+            ${th('Sales', 'sold')} ${th('New', 'new')} ${th('Used', 'used')}
+            ${th('Calls', 'calls')} ${th('Emails', 'emails')} ${th('Texts', 'texts')}
+            ${th('Appts Set', 'appt')} ${th('Shown', 'shown')} ${th('Leads', 'leads')}
+            ${th('Close %', 'close')} ${th('Gross', 'roi')}
+            <th style="width:32px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((r, i) => {
+            const rk = i + 1; const rc = rk <= 3 ? `r${rk}` : '';
+            const c = COLORS[people.findIndex(p => p.id === r.id) % COLORS.length];
+            const hPct = Math.round((r.hs / maxApex) * 100);
+            
+            const digitalOutreach = r.texts + r.emails;
+            const isApexCloser = r.apptShown > 0 && (r.totalSold / r.apptShown) >= 0.5;
+            const isKeyboardWarrior = r.calls > 0 && digitalOutreach > (r.calls * 3);
+            const isDinosaur = r.calls > 10 && r.texts < (r.calls * 0.25);
+
+            let badges = '';
+            if (isApexCloser) badges += '<span title="Apex Closer: 50%+ Showroom Close (+10% Score Multiplier)" style="font-size:16px; margin-left:6px; cursor:help;">🔥</span>';
+            if (isKeyboardWarrior) badges += '<span title="Keyboard Warrior: Too much text/email, not enough calls (Score Penalty)" style="font-size:16px; margin-left:6px; cursor:help;">📱</span>';
+            if (isDinosaur) badges += '<span title="Dinosaur Mode: High calls, but refusing to text (Score Penalty)" style="font-size:16px; margin-left:6px; cursor:help;">🦕</span>';
+            
+            return `
+              <tr>
+                <td class="rank-num ${rc}">${rk}</td>
+                <td>
+                  <div class="name-cell">
+                    <div class="av" style="background:${c}20; color:${c}; border:1px solid ${c}50">${initials(r.name)}</div>
+                    <span class="name-txt">${r.name}</span>
+                    ${badges}
+                  </div>
+                </td>
+                <td>
+                  <div class="hustle-bar">
+                    <span class="hb-val" style="color:${hbColor(hPct)}">${r.hs}</span>
+                    <div class="hb-track"><div class="hb-fill" style="width:${hPct}%; background:${hbColor(hPct)}"></div></div>
+                  </div>
+                </td>
+                <td><span class="metric m-fire" style="font-size:14px">${r.totalSold}</span></td>
+                <td>${metricBadge(r.newSold, avgSold / 3)}</td>
+                <td>${metricBadge(r.usedSold, avgSold * 2 / 3)}</td>
+                <td>${metricBadge(r.calls, avgCalls)}</td>
+                <td>${metricBadge(r.emails, avgEmails)}</td>
+                <td>${metricBadge(r.texts, getAvg('texts'))}</td>
+                <td>${metricBadge(r.apptCreated, avgAppt)}</td>
+                <td>${metricBadge(r.apptShown, avgShown)}</td>
+                <td style="color:var(--text2)">${r.leads}</td>
+                <td style="color:var(--text2)">${r.closeRate.toFixed(1)}%</td>
+                <td style="color:var(--green2); font-weight:700">${fmt$(r.roi)}</td>
+                <td><span class="edit-icon" onclick="openEdit('${r.id}')">&#9998;</span></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  tableHtml += `
+    <div style="display:flex; align-items:center; gap:24px; padding:12px 20px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; font-size:12px; color:var(--text2); font-weight:500; flex-wrap:wrap; margin-bottom: 32px;">
+      <span style="color:var(--text); font-weight:700;">STATUS EFFECTS:</span>
+      <span style="display:flex; align-items:center; gap:6px" title="50%+ Showroom Close Rate"><span style="font-size:16px">🔥</span> <b>Apex Closer</b> (10% Score Bonus)</span>
+      <span style="display:flex; align-items:center; gap:6px" title="Over-relying on digital outreach"><span style="font-size:16px">📱</span> <b>Keyboard Warrior</b> (Score Penalty)</span>
+      <span style="display:flex; align-items:center; gap:6px" title="Calling but not texting"><span style="font-size:16px">🦕</span> <b>Dinosaur Mode</b> (Score Penalty)</span>
+    </div>
+  `;
+
+  document.getElementById('view-scoreboard').innerHTML = tableHtml;
+  document.querySelectorAll('#view-scoreboard thead th[data-sort]').forEach(thEl => {
+    thEl.addEventListener('click', () => {
+      const k = thEl.dataset.sort;
+      if (sort.key === k) sort.dir = sort.dir === 'desc' ? 'asc' : 'desc';
+      else sort = { key: k, dir: 'desc' };
+      renderScoreboard();
+    });
+  });
+}
+
+function renderGrind() {
+  const v = vis();
+  const metrics = [
+    { key: 'calls', label: 'Calls' }, { key: 'emails', label: 'Emails' },
+    { key: 'apptCreated', label: 'Appts Set' }, { key: 'apptShown', label: 'Shown' },
+    { key: 'totalSold', label: 'Sales' }
+  ];
+  
+  const active = v.filter(p => p.leads > 0 || p.calls > 5 || p.totalSold > 0);
+  const avgs = {}, maxes = {};
+  
+  metrics.forEach(m => {
+    avgs[m.key] = active.length ? active.reduce((s, p) => s + p[m.key], 0) / active.length : 0;
+    maxes[m.key] = Math.max(...v.map(p => p[m.key]), 1);
+  });
+  
+  const scored = v.map(p => ({ ...p, hs: apexScore(p) })).sort((a, b) => b.hs - a.hs);
+  const topHS = scored[0]?.hs || 1;
+
+  const cards = scored.map((p) => {
+    const tier = p.hs >= topHS * 0.7 ? 'top-tier' : p.hs >= topHS * 0.3 ? 'mid-tier' : 'low-tier';
+    const c = COLORS[people.findIndex(x => x.id === p.id) % COLORS.length];
+    
+    const analysis = metrics.map(m => {
+      const val = p[m.key], avg = avgs[m.key], max = maxes[m.key];
+      const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+      const avgPct = max > 0 ? Math.round((avg / max) * 100) : 0;
+      
+      let status, cls;
+      if (val >= avg * 1.3) { status = 'On Fire'; cls = 'crush'; }
+      else if (val >= avg * 0.7) { status = 'Heating Up'; cls = 'push'; }
+      else { status = 'Ice Cold'; cls = 'grind'; }
+      
+      const barCls = cls === 'crush' ? 'hot' : cls === 'push' ? 'warm' : 'cold';
+      return { ...m, val, pct, avgPct, status, cls, barCls };
+    });
+
+    return `
+      <div class="grind-card ${tier}">
+        <div class="gc-header">
+          <div class="gc-name" style="color:${c}">${p.name}</div>
+          <div class="gc-score"><div class="gs-num" style="color:${c}">${p.hs}</div><div class="gs-lbl">Apex</div></div>
+        </div>
+        <div class="gc-metrics">
+          <div class="gc-met"><div class="gm-val" style="color:var(--fire)">${p.totalSold}</div><div class="gm-lbl">Sales</div></div>
+          <div class="gc-met"><div class="gm-val" style="color:var(--green)">${p.calls}</div><div class="gm-lbl">Calls</div></div>
+          <div class="gc-met"><div class="gm-val" style="color:var(--neon)">${p.emails}</div><div class="gm-lbl">Emails</div></div>
+        </div>
+        <div class="sw-section">
+          <div class="sw-title">Activity vs. Team</div>
+          ${analysis.map(a => `
+            <div class="sw-row">
+              <div class="sw-label">${a.label}</div>
+              <div class="sw-bar-wrap">
+                <div class="sw-bar-track"><div class="sw-bar-avg" style="left:${a.avgPct}%"></div><div class="sw-bar-fill ${a.barCls}" style="width:${a.pct}%"></div></div>
+                <div class="sw-val">${a.val}</div>
+              </div>
+              <span class="sw-tag ${a.cls}">${a.status}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  const legend = `
+    <div style="display:flex; align-items:center; gap:20px; padding:16px 20px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; font-size:12px; color:var(--text3); font-weight:600; flex-wrap:wrap">
+      <span>Legend:</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:10px; height:10px; border-radius:3px; background:var(--green)"></span> On Fire</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:10px; height:10px; border-radius:3px; background:var(--amber)"></span> Heating Up</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:10px; height:10px; border-radius:3px; background:var(--red)"></span> Ice Cold</span>
+      <span style="display:flex; align-items:center; gap:6px"><span style="width:3px; height:12px; background:var(--text2)"></span> Team Avg</span>
+    </div>
+  `;
+
+  document.getElementById('view-grind').innerHTML = v.length === 0 ? '<div style="text-align:center;padding:60px;color:var(--text3)"><p>No reps visible.</p></div>' : `<div class="grind-grid">${cards.join('')}</div>${legend}`;
+}
+
+function renderRoster() {
+  const onCount = people.filter(p => p.visible).length;
+  let html = `
+    <div class="roster-toolbar">
+      <h2>Roster (${people.length} reps)</h2>
+      <div class="rt-right">
+        <span class="active-count">${onCount} of ${people.length} active</span>
+        <button class="btn btn-sm" onclick="toggleAll(true)">Show All</button>
+        <button class="btn btn-sm" onclick="toggleAll(false)">Hide All</button>
+        <button class="btn btn-sm btn-green" onclick="openAddPerson()">+ Add Person</button>
+      </div>
+    </div>
+    <div class="roster-grid">
+  `;
+
+  html += people.map((p, i) => {
+    const c = COLORS[i % COLORS.length]; const hs = apexScore(p);
+    return `
+      <div class="roster-card ${p.visible ? '' : 'disabled'}">
+        <div class="rc-av" style="background:${c}20; color:${c}; border:1px solid ${c}50">${initials(p.name)}</div>
+        <div class="rc-info">
+          <div class="rc-name">${p.name}</div>
+          <div class="rc-stats">${p.totalSold} sold &bull; ${p.calls} calls &bull; ${p.emails} emails &bull; Apex: ${hs}</div>
+        </div>
+        <div class="rc-actions">
+          <button class="btn btn-sm" onclick="openEdit('${p.id}')">&#9998;</button>
+          <button class="btn btn-sm btn-danger" onclick="deletePerson('${p.id}')">&#10005;</button>
+          <label class="toggle"><input type="checkbox" ${p.visible ? 'checked' : ''} onchange="togglePerson('${p.id}', this.checked)"><span class="slider"></span></label>
+        </div>
+      </div>
+    `;
+  }).join('') + `</div>`;
+  document.getElementById('view-roster').innerHTML = html;
+}
+
+// --- INTERACTIVITY & MODALS ---
+function togglePerson(id, on) { const p = people.find(x => x.id === id); if (p) { p.visible = on; save(); renderAll(); } }
+function toggleAll(on) { people.forEach(p => p.visible = on); save(); renderAll(); }
+function deletePerson(id) { if (!confirm('Remove this person from the board?')) return; people = people.filter(p => p.id !== id); save(); renderAll(); toast('Person removed'); }
+
+function showModal(html) { document.getElementById('modalInner').innerHTML = html; document.getElementById('modal').classList.add('show'); }
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+document.getElementById('modal').addEventListener('click', function(ev) { if (ev.target === this) closeModal(); });
+
+function openEdit(id) {
+  const p = people.find(x => x.id === id); if (!p) return;
+  showModal(`
+    <h2>EDIT &mdash; ${p.name.toUpperCase()}</h2>
+    <input type="hidden" id="eId" value="${p.id}">
+    <div class="fg"><label>Name</label><input type="text" id="eName" value="${p.name}"></div>
+    <div class="frow3">
+      <div class="fg"><label>Leads</label><input type="number" id="eLeads" value="${p.leads}"></div>
+      <div class="fg"><label>Active</label><input type="number" id="eActive" value="${p.active}"></div>
+      <div class="fg"><label>Inactive</label><input type="number" id="eInactive" value="${p.inactive}"></div>
+    </div>
+    <div class="frow3">
+      <div class="fg"><label>New Sold</label><input type="number" id="eNewSold" value="${p.newSold}"></div>
+      <div class="fg"><label>Used Sold</label><input type="number" id="eUsedSold" value="${p.usedSold}"></div>
+      <div class="fg"><label>Total Sold</label><input type="number" id="eTotalSold" value="${p.totalSold}"></div>
+    </div>
+    <div class="frow3">
+      <div class="fg"><label>Calls</label><input type="number" id="eCalls" value="${p.calls}"></div>
+      <div class="fg"><label>Emails</label><input type="number" id="eEmails" value="${p.emails}"></div>
+      <div class="fg"><label>Texts</label><input type="number" id="eTexts" value="${p.texts}"></div>
+    </div>
+    <div class="frow3">
+      <div class="fg"><label>Appts Created</label><input type="number" id="eApptC" value="${p.apptCreated}"></div>
+      <div class="fg"><label>Appts Shown</label><input type="number" id="eApptS" value="${p.apptShown}"></div>
+      <div class="fg"><label>Appts Sold</label><input type="number" id="eApptSold" value="${p.apptSold}"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Gross / ROI ($)</label><input type="number" id="eROI" value="${p.roi}" step="100"></div>
+      <div class="fg"><label>Close Rate (%)</label><input type="number" id="eClose" value="${p.closeRate}" step="0.1"></div>
+    </div>
+    <div class="modal-ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-fire" onclick="saveEdit()">Save</button></div>
+  `);
+}
+
+function saveEdit() {
+  const id = document.getElementById('eId').value; const p = people.find(x => x.id === id); if (!p) return;
+  p.name = document.getElementById('eName').value.trim() || p.name;
+  p.leads = parseInt(document.getElementById('eLeads').value) || 0; p.active = parseInt(document.getElementById('eActive').value) || 0;
+  p.inactive = parseInt(document.getElementById('eInactive').value) || 0; p.newSold = parseInt(document.getElementById('eNewSold').value) || 0;
+  p.usedSold = parseInt(document.getElementById('eUsedSold').value) || 0; p.totalSold = parseInt(document.getElementById('eTotalSold').value) || 0;
+  p.calls = parseInt(document.getElementById('eCalls').value) || 0; p.emails = parseInt(document.getElementById('eEmails').value) || 0;
+  p.texts = parseInt(document.getElementById('eTexts').value) || 0; p.apptCreated = parseInt(document.getElementById('eApptC').value) || 0;
+  p.apptShown = parseInt(document.getElementById('eApptS').value) || 0; p.apptSold = parseInt(document.getElementById('eApptSold').value) || 0;
+  p.roi = parseFloat(document.getElementById('eROI').value) || 0; p.closeRate = parseFloat(document.getElementById('eClose').value) || 0;
+  save(); closeModal(); renderAll(); toast('Updated ' + p.name);
+}
+
+function openAddPerson() {
+  showModal(`
+    <h2>ADD REP</h2>
+    <div class="fg"><label>Name</label><input type="text" id="aName" placeholder="First Last"></div>
+    <div class="frow3">
+      <div class="fg"><label>Leads</label><input type="number" id="aLeads" value="0"></div>
+      <div class="fg"><label>New Sold</label><input type="number" id="aNewSold" value="0"></div>
+      <div class="fg"><label>Used Sold</label><input type="number" id="aUsedSold" value="0"></div>
+    </div>
+    <div class="frow3">
+      <div class="fg"><label>Calls</label><input type="number" id="aCalls" value="0"></div>
+      <div class="fg"><label>Emails</label><input type="number" id="aEmails" value="0"></div>
+      <div class="fg"><label>Texts</label><input type="number" id="aTexts" value="0"></div>
+    </div>
+    <div class="frow3">
+      <div class="fg"><label>Appts Created</label><input type="number" id="aApptC" value="0"></div>
+      <div class="fg"><label>Appts Shown</label><input type="number" id="aApptS" value="0"></div>
+      <div class="fg"><label>Gross ($)</label><input type="number" id="aROI" value="0" step="100"></div>
+    </div>
+    <div class="modal-ft"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-fire" onclick="saveAdd()">Add</button></div>
+  `);
+}
+
+function saveAdd() {
+  const name = document.getElementById('aName').value.trim(); if (!name) return toast('Enter a name', true);
+  const newS = parseInt(document.getElementById('aNewSold').value) || 0; const usedS = parseInt(document.getElementById('aUsedSold').value) || 0;
+  people.push({
+    id: 'p' + Date.now(), name, visible: true, leads: parseInt(document.getElementById('aLeads').value) || 0,
+    active: 0, inactive: 0, newSold: newS, usedSold: usedS, totalSold: newS + usedS,
+    calls: parseInt(document.getElementById('aCalls').value) || 0, emails: parseInt(document.getElementById('aEmails').value) || 0,
+    texts: parseInt(document.getElementById('aTexts').value) || 0, apptCreated: parseInt(document.getElementById('aApptC').value) || 0,
+    apptShown: parseInt(document.getElementById('aApptS').value) || 0, apptSold: 0,
+    roi: parseFloat(document.getElementById('aROI').value) || 0, closeRate: 0
+  });
+  save(); closeModal(); renderAll(); toast(name + ' added to roster');
+}
+
+function switchTab(btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); btn.classList.add('active');
+  const v = btn.dataset.v; ['scoreboard', 'grind', 'roster'].forEach(id => { document.getElementById('view-' + id).style.display = id === v ? 'block' : 'none'; });
+  if (v === 'roster') renderRoster();
+}
+
+// --- CSV IMPORT / EXPORT ---
+function importCRM(ev) {
+  const file = ev.target.files[0]; if (!file) return; const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = parseCRMReport(e.target.result);
+      if (!parsed.length) return toast('No data found in CSV', true);
+      
+      // Keep Roster Visibility Status When Manually Importing
+      const savedData = loadData();
+      parsed.forEach(p => {
+        const existing = savedData.find(x => x.name.toLowerCase() === p.name.toLowerCase());
+        if (existing) p.visible = existing.visible;
+      });
+      
+      people = parsed; save(); renderAll(); toast('Imported ' + parsed.length + ' reps');
+    } catch (err) { console.error(err); toast('Error: ' + err.message, true); }
+  };
+  reader.readAsText(file); ev.target.value = '';
+}
+
+function parseCRMReport(text) {
+  const lines = text.split(/\r?\n/); const result = []; let headerIdx = -1;
+  for (let i = 0; i < lines.length; i++) { if (lines[i].includes('"Name"') && lines[i].includes('"Calls"')) { headerIdx = i; break; } }
+  if (headerIdx < 0) for (let i = 0; i < lines.length; i++) { if (lines[i].match(/Name.*Up\s*Type/i)) { headerIdx = i; break; } }
+  if (headerIdx < 0) throw new Error('Could not find header row');
+  
+  const headers = csvRow(lines[headerIdx]); const cm = {};
+  headers.forEach((h, i) => {
+    const l = h.toLowerCase().trim();
+    if (l === 'name') cm.name = i; else if (l === 'up type') cm.upType = i; else if (l === 'leads') cm.leads = i;
+    else if (l === 'active') cm.active = i; else if (l === 'inactive') cm.inactive = i;
+    else if (l === 'new sold') cm.newSold = i; else if (l === 'used sold') cm.usedSold = i;
+    else if (l === 'total sold') cm.totalSold = i; else if (l === 'calls') cm.calls = i;
+    else if (l === 'emails') cm.emails = i; else if (l === 'texts') cm.texts = i;
+    else if (l === 'appt created') cm.apptCreated = i; else if (l === 'appt shown') cm.apptShown = i;
+    else if (l === 'appt sold') cm.apptSold = i; else if (l === 'roi') cm.roi = i; else if (l === '% closing') cm.closeRate = i;
+  });
+  
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const row = csvRow(lines[i]); if (!row || row.length < 5) continue;
+    const name = (row[cm.name] || '').trim(); const ut = (row[cm.upType] || '').trim();
+    if (name.startsWith('All Users') || ut !== 'Subtotal:' || !name) continue;
+    
+    const parts = name.split(',').map(s => s.trim()); const dn = parts.length >= 2 ? parts[1] + ' ' + parts[0] : name;
+    
+    const isMgmt = MANAGEMENT.some(m => dn.toLowerCase().includes(m.toLowerCase()));
+
+    const pM = v => { if (!v) return 0; return parseFloat(v.replace(/[$,\s"()]/g, '')) || 0; };
+    const pP = v => parseFloat((v || '').replace(/[%"]/g, '')) || 0;
+    const pN = v => parseInt((v || '').replace(/[",]/g, '')) || 0;
+    
+    result.push({
+      id: 'p' + Date.now() + '_' + i, name: dn, 
+      visible: !isMgmt, 
+      leads: pN(row[cm.leads]), active: pN(row[cm.active]), inactive: pN(row[cm.inactive]),
+      newSold: pN(row[cm.newSold]), usedSold: pN(row[cm.usedSold]), totalSold: pN(row[cm.totalSold]),
+      calls: pN(row[cm.calls]), emails: pN(row[cm.emails]), texts: pN(row[cm.texts]),
+      apptCreated: pN(row[cm.apptCreated]), apptShown: pN(row[cm.apptShown]), apptSold: pN(row[cm.apptSold]),
+      roi: pM(row[cm.roi]), closeRate: pP(row[cm.closeRate])
+    });
+  }
+  return result;
+}
+
+function csvRow(line) {
+  if (!line) return null; const r = []; let c = ''; let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]; if (ch === '"') { if (q && line[i + 1] === '"') { c += '"'; i++; } else q = !q; }
+    else if (ch === ',' && !q) { r.push(c); c = ''; } else c += ch;
+  }
+  r.push(c); return r;
+}
+
+function exportData() {
+  const b = new Blob([JSON.stringify(people, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+  a.download = 'apex_board_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click(); URL.revokeObjectURL(a.href); toast('Data exported');
+}
+
+function toast(msg, err) { const t = document.getElementById('toast'); t.textContent = msg; t.style.borderColor = err ? 'var(--red)' : 'var(--green2)'; t.style.color = err ? 'var(--red)' : 'var(--green2)'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+
+function renderAll() { renderMVP(); renderTeamTotals(); renderScoreboard(); renderGrind(); renderRoster(); }
+
+// --- BOOT UP SEQUENCE ---
+async function bootUp() {
+  if (https://docs.google.com/spreadsheets/d/e/2PACX-1vR77WxgzqU8oNiCXhyQI86fZ-jlDBqojXk3Fh_0CBDyxLfXJO2Z1kxSKlJzClzelPtHKuGIHBpn3h-N/pub?output=csv.trim() !== "") {
+    try {
+      const res = await fetch(https://docs.google.com/spreadsheets/d/e/2PACX-1vR77WxgzqU8oNiCXhyQI86fZ-jlDBqojXk3Fh_0CBDyxLfXJO2Z1kxSKlJzClzelPtHKuGIHBpn3h-N/pub?output=csv);
+      if (!res.ok) throw new Error('Network response was not ok');
+      const text = await res.text();
+      const parsed = parseCRMReport(text);
+      if (parsed.length > 0) {
+        
+        // Keep Roster Visibility Status When Auto-Syncing
+        const savedData = loadData();
+        parsed.forEach(p => {
+          const existing = savedData.find(x => x.name.toLowerCase() === p.name.toLowerCase());
+          if (existing) p.visible = existing.visible;
+        });
+        
+        people = parsed;
+        save(); 
+        toast('Live data synced from Google Sheets!');
+      }
+    } catch (err) {
+      console.error("Failed to fetch Google Sheet CSV", err);
+      toast('Live sync failed. Loading saved data.', true);
+      people = loadData();
+    }
+  } else {
+    people = loadData(); 
+  }
+  renderAll();
+}
+
+// Start the app
+bootUp();
+
+</script>
+</body>
+</html>
